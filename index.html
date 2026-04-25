@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Bar</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #FAFAF8;
+  --surface: #FFFFFF;
+  --border: #E8E5E0;
+  --text: #1A1A18;
+  --muted: #8A8780;
+  --accent: #2A2A28;
+  --tag-bg: #F0EDE8;
+  --warn-bg: #FFF8F0;
+  --warn-border: #F0D0A0;
+  --warn-text: #8A5A00;
+  --tip-bg: #F0F4FF;
+  --tip-border: #C0CEFF;
+  --tip-text: #2A3A80;
+  --done-bg: #F0FFF4;
+  --done-border: #A0DFB0;
+  --done-text: #1A5A30;
+}
+
+body {
+  font-family: 'Geist', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 15px;
+  font-weight: 300;
+}
+
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: var(--text);
+  width: 0%;
+  transition: width 0.2s;
+  z-index: 1000;
+}
+
+nav {
+  position: sticky;
+  top: 0;
+  background: rgba(250,250,248,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+  padding: 0 32px;
+}
+
+.nav-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  gap: 0;
+}
+
+.nav-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 17px;
+  color: var(--text);
+  margin-right: auto;
+}
+
+.nav-links { display: flex; gap: 4px; }
+
+.nav-link {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: all 0.15s;
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: 'Geist', sans-serif;
+}
+
+.nav-link:hover { color: var(--text); background: var(--tag-bg); }
+
+.hero {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 72px 32px 48px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.hero h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(52px, 7vw, 80px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.hero h1 em { font-style: italic; color: var(--muted); }
+
+.hero-desc {
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 300;
+  margin-bottom: 40px;
+  max-width: 440px;
+  line-height: 1.7;
+}
+
+.stats-row { display: flex; flex-wrap: wrap; }
+
+.stat {
+  padding: 16px 24px 16px 0;
+  margin-right: 24px;
+  border-right: 1px solid var(--border);
+}
+
+.stat:last-child { border-right: none; margin-right: 0; }
+
+.stat-val {
+  font-family: 'Instrument Serif', serif;
+  font-size: 22px;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 3px;
+}
+
+.stat-lbl { font-size: 11px; font-weight: 400; color: var(--muted); }
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 32px 80px;
+}
+
+.section {
+  padding: 48px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.section:last-child { border-bottom: none; }
+
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.layers { display: flex; flex-direction: column; gap: 6px; }
+
+.layer { display: flex; align-items: center; gap: 16px; }
+
+.layer-bar {
+  height: 36px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 400;
+  flex: 1;
+}
+
+.layer-hazel { background: #2A1A08; color: rgba(255,255,255,0.65); }
+.layer-choc  { background: #4A2E10; color: rgba(255,255,255,0.55); }
+.layer-nougat { background: #F5ECD8; color: #6A5030; border: 1px solid #E0D0B0; height: 52px; }
+
+.layer-meta { font-size: 12px; color: var(--muted); width: 60px; text-align: right; flex-shrink: 0; }
+
+.bowls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.bowl-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.bowl-num { font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.bowl-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+.bowl-use { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.tag { background: var(--tag-bg); border-radius: 6px; padding: 5px 10px; font-size: 12px; color: var(--text); }
+
+.overview-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ov-step { background: var(--surface); padding: 16px; }
+.ov-num { font-family: 'Instrument Serif', serif; font-size: 28px; color: var(--border); line-height: 1; margin-bottom: 6px; }
+.ov-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.ov-time { font-size: 11px; color: var(--muted); }
+
+.shop-list { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+
+.shop-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.shop-item:last-child { border-bottom: none; }
+.shop-item:hover { background: #FAFAF8; }
+
+.shop-check {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shop-check.checked { background: var(--text); border-color: var(--text); }
+
+.shop-check.checked::after {
+  content: '';
+  width: 4px;
+  height: 7px;
+  border: 1.5px solid white;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg) translateY(-1px);
+  display: block;
+}
+
+.shop-info { flex: 1; }
+.shop-name { font-size: 14px; color: var(--text); font-weight: 400; margin-bottom: 2px; }
+.shop-hint { font-size: 12px; color: var(--muted); }
+.shop-qty { font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap; }
+.shop-item.done .shop-name { text-decoration: line-through; color: var(--muted); }
+
+.cost-note { background: var(--tag-bg); border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--muted); }
+.cost-note strong { color: var(--text); font-weight: 500; }
+
+.phase-label { display: flex; align-items: center; gap: 12px; margin: 48px 0 24px; }
+.phase-line { flex: 1; height: 1px; background: var(--border); }
+.phase-text { font-size: 11px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+
+.step-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+}
+
+.step-card:hover { border-color: #C8C4BC; }
+
+.step-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+
+.step-num {
+  width: 28px;
+  height: 28px;
+  background: var(--text);
+  color: white;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.step-title { font-family: 'Instrument Serif', serif; font-size: 20px; color: var(--text); line-height: 1.2; }
+.step-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.ingr-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+
+.ingr-pill { border: 1px solid var(--border); border-radius: 100px; padding: 4px 12px; font-size: 12px; color: var(--text); }
+.ingr-pill span { color: var(--muted); }
+
+.bowl-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+
+.bowl-badge { background: var(--tag-bg); border-radius: 6px; padding: 4px 10px; font-size: 11px; font-weight: 500; color: var(--muted); }
+
+.step-body { font-size: 14px; line-height: 1.85; color: #3A3A38; font-weight: 300; }
+.step-body strong { color: var(--text); font-weight: 500; }
+.step-body .sub { display: block; margin: 12px 0; padding-left: 16px; border-left: 2px solid var(--border); }
+
+.tip, .warn { border-radius: 8px; padding: 12px 16px; font-size: 13px; line-height: 1.65; margin-top: 16px; }
+.tip { background: var(--tip-bg); border: 1px solid var(--tip-border); color: var(--tip-text); }
+.warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+.tip strong { font-weight: 500; color: var(--tip-text); }
+.warn strong { font-weight: 500; color: var(--warn-text); }
+
+.temp-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+.temp-table th { font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.temp-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); font-weight: 300; }
+.temp-table tr:last-child td { border-bottom: none; }
+.temp-table .t-perfect { font-weight: 500; color: #1A5A30; }
+.temp-table .t-bad { color: var(--muted); }
+
+.timer {
+  margin-top: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.timer-face { font-family: 'Instrument Serif', serif; font-size: 40px; color: var(--text); letter-spacing: -1px; line-height: 1; min-width: 110px; }
+.timer-face.running { color: #1A5A30; }
+.timer-face.done { color: var(--muted); }
+.timer-label-text { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.timer-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+.btn { padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 400; cursor: pointer; border: 1px solid var(--border); font-family: 'Geist', sans-serif; transition: all 0.15s; }
+.btn-primary { background: var(--text); color: white; border-color: var(--text); }
+.btn-primary:hover { background: #333330; }
+.btn-secondary { background: var(--surface); color: var(--muted); }
+.btn-secondary:hover { color: var(--text); }
+
+.timer-done-msg { display: none; font-size: 13px; color: var(--done-text); background: var(--done-bg); border: 1px solid var(--done-border); border-radius: 6px; padding: 6px 12px; }
+
+.finish-card { text-align: center; padding: 56px 32px; border: 1px solid var(--border); border-radius: 16px; margin-top: 48px; }
+.finish-card h2 { font-family: 'Instrument Serif', serif; font-size: 36px; font-weight: 400; color: var(--text); margin-bottom: 12px; }
+.finish-card p { font-size: 15px; color: var(--muted); font-weight: 300; line-height: 1.7; }
+
+@media (max-width: 600px) {
+  .hero, .page { padding-left: 20px; padding-right: 20px; }
+  nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  .overview-steps { grid-template-columns: repeat(2, 1fr); }
+  .layer-meta { display: none; }
+  .timer-face { font-size: 32px; min-width: 90px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<nav>
+  <div class="nav-inner">
+    <span class="nav-title">The Bar</span>
+    <div class="nav-links">
+      <button class="nav-link" onclick="goTo('#setup')">Setup</button>
+      <button class="nav-link" onclick="goTo('#shopping')">Shopping</button>
+      <button class="nav-link" onclick="goTo('#phase1')">Phase 1</button>
+      <button class="nav-link" onclick="goTo('#phase2')">Phase 2</button>
+      <button class="nav-link" onclick="goTo('#phase3')">Phase 3</button>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">15 bars · Coop & Volg · ~3 hours total</div>
+  <h1>The <em>Bar.</em></h1>
+  <p class="hero-desc">Light nougat center, milk chocolate shell, crushed hazelnut crust. No protein powder — just the real thing.</p>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val">8 × 3.5 cm</div><div class="stat-lbl">Bar size</div></div>
+    <div class="stat"><div class="stat-val">2.5 cm</div><div class="stat-lbl">Height</div></div>
+    <div class="stat"><div class="stat-val">~65 g</div><div class="stat-lbl">Per bar</div></div>
+    <div class="stat"><div class="stat-val">CHF 28–34</div><div class="stat-lbl">Total cost</div></div>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="section">
+    <div class="section-label">The three layers</div>
+    <div class="layers">
+      <div class="layer"><div class="layer-bar layer-hazel">Crushed hazelnut crust</div><div class="layer-meta">3 mm</div></div>
+      <div class="layer"><div class="layer-bar layer-choc">Milk chocolate shell</div><div class="layer-meta">5 mm</div></div>
+      <div class="layer"><div class="layer-bar layer-nougat">Light nougat + whole hazelnuts</div><div class="layer-meta">~20 mm</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="setup">
+    <div class="section-label">Before you start</div>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.7;">Read the full recipe once before touching anything. Set up all bowls and label them — it makes everything much easier when you're mid-cook.</p>
+
+    <div style="font-size:11px;font-weight:500;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;">Bowls</div>
+    <div class="bowls-grid">
+      <div class="bowl-card"><div class="bowl-num">Bowl 1</div><div class="bowl-name">"The Syrup Pot"</div><div class="bowl-use">Small saucepan for sugar syrup. Goes on the stove.</div></div>
+      <div class="bowl-card"><div class="bowl-num">Bowl 2</div><div class="bowl-name">"The Whites"</div><div class="bowl-use">Large metal or glass bowl for egg whites. Must be bone dry — zero fat.</div></div>
+      <div class="bowl-card"><div class="bowl-num">Bowl 3</div><div class="bowl-name">"The Melts"</div><div class="bowl-use">Medium bowl for white chocolate + cream (bain-marie).</div></div>
+      <div class="bowl-card"><div class="bowl-num">Bowl 4</div><div class="bowl-name">"The Mix"</div><div class="bowl-use">Your biggest bowl. Where the final nougat comes together.</div></div>
+      <div class="bowl-card"><div class="bowl-num">Bowl 5</div><div class="bowl-name">"The Choc Bath"</div><div class="bowl-use">Wide, deep bowl for dipping. Must fit a full bar lying flat.</div></div>
+      <div class="bowl-card"><div class="bowl-num">Bowl 6</div><div class="bowl-name">"The Hazelnuts"</div><div class="bowl-use">Flat dish for crushed hazelnuts. You'll roll bars in this.</div></div>
+    </div>
+
+    <div style="font-size:11px;font-weight:500;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;">Tools</div>
+    <div class="tags">
+      <span class="tag">Electric hand mixer</span>
+      <span class="tag">Kitchen thermometer</span>
+      <span class="tag">20×25 cm baking tray</span>
+      <span class="tag">Baking parchment</span>
+      <span class="tag">Sharp knife</span>
+      <span class="tag">Dipping fork</span>
+      <span class="tag">Old kitchen towel</span>
+      <span class="tag">Silicone spatula</span>
+      <span class="tag">Zip-lock bag + rolling pin</span>
+      <span class="tag">Ruler (optional)</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Overview — 9 steps, 3 phases</div>
+    <div class="overview-steps">
+      <div class="ov-step"><div class="ov-num">1</div><div class="ov-title">Toast hazelnuts</div><div class="ov-time">10 min</div></div>
+      <div class="ov-step"><div class="ov-num">2</div><div class="ov-title">Melt white choc + cream</div><div class="ov-time">10 min</div></div>
+      <div class="ov-step"><div class="ov-num">3</div><div class="ov-title">Sugar syrup</div><div class="ov-time">10 min</div></div>
+      <div class="ov-step"><div class="ov-num">4</div><div class="ov-title">Whip egg whites</div><div class="ov-time">5 min</div></div>
+      <div class="ov-step"><div class="ov-num">5</div><div class="ov-title">Combine nougat</div><div class="ov-time">10 min</div></div>
+      <div class="ov-step"><div class="ov-num">6</div><div class="ov-title">Freeze slab</div><div class="ov-time">2h wait</div></div>
+      <div class="ov-step"><div class="ov-num">7</div><div class="ov-title">Cut 15 bars</div><div class="ov-time">5 min</div></div>
+      <div class="ov-step"><div class="ov-num">8</div><div class="ov-title">Melt + dip chocolate</div><div class="ov-time">25 min</div></div>
+      <div class="ov-step"><div class="ov-num">9</div><div class="ov-title">Fridge set</div><div class="ov-time">30 min wait</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="shopping">
+    <div class="section-label">Shopping list — Coop or Volg</div>
+    <div class="shop-list">
+      <div class="shop-item" onclick="toggleShop(this)">
+        <div class="shop-check"></div>
+        <div class="shop-info"><div class="shop-name">Whole hazelnuts, unsalted</div><div class="shop-hint">Coop Naturaline or plain baking aisle bag. Not salted, not flavored.</div></div>
+        <div class="shop-qty">300 g</div>
+      </div>
+      <div class="shop-item" onclick="toggleShop(this)">
+        <div class="shop-check"></div>
+        <div class="shop-info"><div class="shop-name">Milk chocolate bars — Frey or Cailler</div><div class="shop-hint">Buy 3× 200g bars. Minimum ~35% cocoa. Frey is cheaper.</div></div>
+        <div class="shop-qty">600 g</div>
+      </div>
+      <div class="shop-item" onclick="toggleShop(this)">
+        <div class="shop-check"></div>
+        <div class="shop-info"><div class="shop-name">White chocolate — Cailler or Lindt</div><div class="shop-hint">1 large bar or 2 small. Baking section.</div></div>
+        <div class="shop-qty">150 g</div>
+      </div>
+      <div class="shop-item" onclick="toggleShop(this)">
+        <div class="shop-check"></div>
+        <div class="shop-info"><div class="shop-name">Heavy cream — "Rahm" or "Vollrahm"</div><div class="shop-hint">Must say Rahm, not Kaffeerahm. 35% fat content.</div></div>
+        <div class="shop-qty">100 ml</div>
+      </div>
+      <div class="shop-item" onclick="toggleShop(this)">
+        <div class="shop-check"></div>
+        <div class="shop-info"><div class="shop-name">Nutella</div><div class="shop-hint">Any size jar — you only use 100g. It's your hazelnut paste.</div></div>
+        <div class="shop-qty">100 g</div>
+      </div>
+      <div class="shop-item" onclick="toggleShop(this)">
+        <div class="shop-check"></div>
+        <div class="shop-info"><div class="shop-name">Eggs, size M</div><div class="shop-hint">You only need whites from 2 eggs. Buy a 6-pack.</div></div>
+        <div class="shop-qty">2 eggs</div>
+      </div>
+      <div class="shop-item" onclick="toggleShop(this)">
+        <div class="shop-check"></div>
+        <div class="shop-info"><div class="shop-name">White sugar, granulated</div><div class="shop-hint">Normal white sugar. You probably have this already.</div></div>
+        <div class="shop-qty">150 g</div>
+      </div>
+      <div class="shop-item" onclick="toggleShop(this)">
+        <div class="shop-check"></div>
+        <div class="shop-info"><div class="shop-name">Unsalted butter — "ungesalzen"</div><div class="shop-hint">Any brand. Must be unsalted. You only use 30g.</div></div>
+        <div class="shop-qty">30 g</div>
+      </div>
+      <div class="shop-item" onclick="toggleShop(this)">
+        <div class="shop-check"></div>
+        <div class="shop-info"><div class="shop-name">Vanilla sugar — "Vanillezucker"</div><div class="shop-hint">Small 8g sachet packets in the baking aisle. 1 sachet.</div></div>
+        <div class="shop-qty">1 sachet</div>
+      </div>
+      <div class="shop-item" onclick="toggleShop(this)">
+        <div class="shop-check"></div>
+        <div class="shop-info"><div class="shop-name">Sunflower oil</div><div class="shop-hint">You probably have this. Just need 1 tablespoon.</div></div>
+        <div class="shop-qty">1 tbsp</div>
+      </div>
+    </div>
+    <div class="cost-note">💰 <strong>Estimated total: CHF 28–34.</strong> Chocolate is the priciest part. Choose Frey over Cailler to save a few francs.</div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div id="phase1">
+    <div class="phase-label"><div class="phase-line"></div><div class="phase-text">Phase 1 — Hazelnuts (~15 min)</div><div class="phase-line"></div></div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">1</div><div><div class="step-title">Preheat the oven</div><div class="step-meta">No bowls · 1 min active</div></div></div>
+      <div class="step-body">Turn your oven on to <strong>170°C</strong> (top/bottom heat — not fan if possible). Let it heat up while you get things ready. Never put hazelnuts in a cold oven.</div>
+      <div class="timer">
+        <div><div class="timer-face" id="t0-face">10:00</div><div class="timer-label-text">Preheat time</div></div>
+        <div class="timer-btns">
+          <button class="btn btn-primary" onclick="startTimer('t0',600)">Start</button>
+          <button class="btn btn-secondary" onclick="resetTimer('t0',600,'10:00')">Reset</button>
+          <div class="timer-done-msg" id="t0-done">✓ Oven ready!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">2</div><div><div class="step-title">Toast & split the hazelnuts</div><div class="step-meta">Baking tray · kitchen towel · zip-lock bag</div></div></div>
+      <div class="bowl-badges"><span class="bowl-badge">Bowl 6 — set up after this step</span></div>
+      <div class="ingr-pills"><div class="ingr-pill">Hazelnuts <span>300 g total</span></div></div>
+      <div class="step-body">
+        <strong>Spread on tray:</strong> Line the baking tray with parchment. Pour all 300g hazelnuts in a single flat layer — not piled up.
+        <span class="sub"><strong>Into the oven:</strong> 170°C for 10 minutes. Don't walk away. At 8 minutes, check — they should be golden-brown and smell amazing. If not, 2 more minutes.</span>
+        <span class="sub"><strong>Skin removal:</strong> Dump onto an old kitchen towel, fold over, and rub hard for 30 seconds. Most papery skin comes off — 80% is fine, doesn't need to be perfect.</span>
+        <span class="sub"><strong>Divide into two halves (~150g each):</strong><br>
+        — <strong>Half A (→ Bowl 6):</strong> Into a zip-lock bag, bash with a rolling pin into rough chunks — gravel texture, not powder. This is your outer crust.<br>
+        — <strong>Half B (→ plate):</strong> Leave whole. These go inside the nougat later.</span>
+      </div>
+      <div class="timer">
+        <div><div class="timer-face" id="t1-face">10:00</div><div class="timer-label-text">Oven time</div></div>
+        <div class="timer-btns">
+          <button class="btn btn-primary" onclick="startTimer('t1',600)">Start</button>
+          <button class="btn btn-secondary" onclick="resetTimer('t1',600,'10:00')">Reset</button>
+          <div class="timer-done-msg" id="t1-done">✓ Hazelnuts done!</div>
+        </div>
+      </div>
+      <div class="tip"><strong>Why toast?</strong> Raw hazelnuts taste like nothing. Toasted ones taste like Ferrero Rocher. Don't skip this.</div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div id="phase2">
+    <div class="phase-label"><div class="phase-line"></div><div class="phase-text">Phase 2 — Nougat (~25 min active + 2h freeze)</div><div class="phase-line"></div></div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">3</div><div><div class="step-title">Melt white chocolate + cream</div><div class="step-meta">Bowl 3 · bain-marie · do this first so it can cool</div></div></div>
+      <div class="bowl-badges"><span class="bowl-badge">Bowl 3 — The Melts</span></div>
+      <div class="ingr-pills">
+        <div class="ingr-pill">White chocolate <span>150 g</span></div>
+        <div class="ingr-pill">Heavy cream <span>80 ml</span></div>
+        <div class="ingr-pill">Butter <span>30 g</span></div>
+        <div class="ingr-pill">Nutella <span>100 g</span></div>
+        <div class="ingr-pill">Vanilla sugar <span>1 sachet</span></div>
+      </div>
+      <div class="step-body">
+        <strong>Bain-marie:</strong> Fill a saucepan with ~3cm of water, bring to a gentle simmer (small bubbles, not boiling). Place Bowl 3 on top — it should NOT touch the water.
+        <span class="sub">Break white chocolate into pieces into Bowl 3. Add the 80ml cream and 30g butter (cubed). Stir constantly — takes 3–4 minutes. When smooth with no lumps, remove from heat.</span>
+        <span class="sub">Stir in Nutella and vanilla sugar until one silky, uniform mixture. Set aside in Bowl 3 to cool to room temperature (~15 min).</span>
+      </div>
+      <div class="warn"><strong>If the chocolate goes grainy/lumpy:</strong> you either got water in it or overheated it. Fix: add 1 tsp warm cream and stir hard.</div>
+      <div class="tip"><strong>Do this step first</strong> — this mixture must be at room temp when you fold it into the nougat. Hot = deflated egg whites.</div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">4</div><div><div class="step-title">Make the sugar syrup</div><div class="step-meta">Bowl 1 · thermometer if you have one · don't leave the stove</div></div></div>
+      <div class="bowl-badges"><span class="bowl-badge">Bowl 1 — The Syrup Pot</span></div>
+      <div class="ingr-pills">
+        <div class="ingr-pill">White sugar <span>150 g</span></div>
+        <div class="ingr-pill">Water <span>50 ml</span></div>
+      </div>
+      <div class="step-body">
+        Put sugar and water in the saucepan. Stir once to combine, then <strong>never stir again</strong> — stirring hot syrup causes crystallization. Heat on medium-high. Boiling starts after ~3 minutes.
+        <span class="sub"><strong>With a thermometer:</strong> cook to exactly <strong>121°C</strong> (soft ball stage) — takes about 6–8 minutes of boiling.</span>
+        <span class="sub"><strong>Without a thermometer:</strong> drop a tiny bit into a glass of cold water. If it forms a soft, squishy ball you can press between your fingers — it's ready.</span>
+      </div>
+      <div class="warn"><strong>Don't leave the stove.</strong> Sugar goes from perfect to burnt in under 30 seconds.</div>
+      <table class="temp-table">
+        <tr><th>Temperature</th><th>What's happening</th><th>Status</th></tr>
+        <tr><td>Below 115°C</td><td>Still concentrating</td><td class="t-bad">Not ready</td></tr>
+        <tr><td>121°C</td><td>Soft ball stage</td><td class="t-perfect">✓ Perfect</td></tr>
+        <tr><td>130°C+</td><td>Hard candy stage</td><td class="t-bad">Too far</td></tr>
+        <tr><td>160°C+</td><td>Caramel territory</td><td class="t-bad">Way too far</td></tr>
+      </table>
+      <div class="tip"><strong>Start Step 5 (egg whites) now</strong> — as soon as the syrup starts boiling, both need to be ready at the same time.</div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">5</div><div><div class="step-title">Whip egg whites to stiff peaks</div><div class="step-meta">Bowl 2 · electric mixer · run simultaneously with Step 4</div></div></div>
+      <div class="bowl-badges"><span class="bowl-badge">Bowl 2 — The Whites</span></div>
+      <div class="ingr-pills"><div class="ingr-pill">Egg whites <span>2 eggs</span></div></div>
+      <div class="step-body">
+        <strong>Separate the eggs:</strong> crack each egg and pour the white into Bowl 2. Even a single drop of yolk stops whites from whipping — if yolk gets in, start fresh.
+        <span class="sub"><strong>Bowl 2 must be spotless:</strong> any fat or grease = whites won't whip. Rinse with hot water and dry completely.</span>
+        <span class="sub">Whip on low for 30 seconds until foamy, then switch to high. After 2–3 minutes you'll have stiff peaks — lift the mixer and the peaks should stand straight up without drooping. Done.</span>
+        <span class="sub"><strong>Stop immediately</strong> when glossy and stiff. Over-whipped whites go dry and lumpy.</span>
+      </div>
+      <div class="timer">
+        <div><div class="timer-face" id="t2-face">03:00</div><div class="timer-label-text">Whipping time (approx)</div></div>
+        <div class="timer-btns">
+          <button class="btn btn-primary" onclick="startTimer('t2',180)">Start</button>
+          <button class="btn btn-secondary" onclick="resetTimer('t2',180,'03:00')">Reset</button>
+          <div class="timer-done-msg" id="t2-done">✓ Check for stiff peaks!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">6</div><div><div class="step-title">Pour hot syrup into egg whites</div><div class="step-meta">Bowl 1 + Bowl 2 — critical step, work carefully</div></div></div>
+      <div class="bowl-badges"><span class="bowl-badge">Bowl 1 — Syrup Pot</span><span class="bowl-badge">Bowl 2 — The Whites</span></div>
+      <div class="step-body">
+        With mixer running on medium-high in Bowl 2, slowly pour the hot 121°C syrup in a thin, steady stream down the <strong>side of the bowl</strong> — never onto the beaters (it'll splatter). Take 20–30 seconds to pour it all in.
+        <span class="sub">Once all syrup is in, crank to full speed. Mix for <strong>5–7 minutes</strong> until the bowl is barely warm to the touch. Result: thick, white, glossy meringue-like nougat base.</span>
+      </div>
+      <div class="warn"><strong>Hot sugar syrup burns badly.</strong> If you spill any on skin, run cold water for 10 minutes immediately. Take your time.</div>
+      <div class="timer">
+        <div><div class="timer-face" id="t3-face">07:00</div><div class="timer-label-text">Mix until cool</div></div>
+        <div class="timer-btns">
+          <button class="btn btn-primary" onclick="startTimer('t3',420)">Start</button>
+          <button class="btn btn-secondary" onclick="resetTimer('t3',420,'07:00')">Reset</button>
+          <div class="timer-done-msg" id="t3-done">✓ Nougat base ready!</div>
+        </div>
+      </div>
+      <div class="tip"><strong>What to look for:</strong> thick, very white, glossy. Still liquid at 7 min → mix 2 more. Thick at 4 min → stop there.</div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">7</div><div><div class="step-title">Fold everything together</div><div class="step-meta">Bowl 2 + Bowl 3 → Bowl 4 · fold, don't stir</div></div></div>
+      <div class="bowl-badges"><span class="bowl-badge">Bowl 2 — Nougat base</span><span class="bowl-badge">Bowl 3 — Choc-hazelnut mix</span><span class="bowl-badge">Bowl 4 — The Mix</span></div>
+      <div class="step-body">
+        Transfer the nougat base from Bowl 2 into Bowl 4. Add the contents of Bowl 3 on top — must be room temperature, not warm.
+        <span class="sub"><strong>Fold — don't stir:</strong> cut down through the center with a spatula, scoop under, fold up and over. Rotate bowl 90° and repeat. Stirring deflates the air.</span>
+        <span class="sub">After 10–15 folds, add the whole hazelnuts (Half B from Step 2). Fold in with 5–6 more gentle motions.</span>
+        <span class="sub"><strong>Final nougat:</strong> creamy, pale ivory, thick but pourable, hazelnuts throughout. Looks like soft ice cream → perfect.</span>
+      </div>
+      <div class="tip"><strong>Max 20–25 folds total.</strong> Even if slightly uneven — stop. Over-folding = dense nougat.</div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">8</div><div><div class="step-title">Into the tray — freeze 2 hours</div><div class="step-meta">20×25cm tray + parchment · must be flat in freezer</div></div></div>
+      <div class="step-body">
+        Line the tray with parchment, letting it hang over the sides (you'll use this to lift the slab out later). Press into corners.
+        <span class="sub">Pour the nougat in, spread evenly ~2.5–3cm thick. Smooth the top flat. Cover loosely with more parchment or cling wrap.</span>
+        <span class="sub">Into the freezer, completely level. A tilted tray = uneven bars.</span>
+      </div>
+      <div class="warn"><strong>Minimum 2 hours freeze.</strong> Rush this and the nougat is too soft to dip without falling apart. 3 hours is safer.</div>
+      <div class="timer">
+        <div><div class="timer-face" id="t4-face">2:00:00</div><div class="timer-label-text">Freeze time (minimum)</div></div>
+        <div class="timer-btns">
+          <button class="btn btn-primary" onclick="startTimer('t4',7200)">Start 2h</button>
+          <button class="btn btn-secondary" onclick="resetTimer('t4',7200,'2:00:00')">Reset</button>
+          <div class="timer-done-msg" id="t4-done">✓ Frozen! Move to Phase 3.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div id="phase3">
+    <div class="phase-label"><div class="phase-line"></div><div class="phase-text">Phase 3 — Cut & Coat (~35 min active + 30 min set)</div><div class="phase-line"></div></div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">9</div><div><div class="step-title">Cut into 15 bars</div><div class="step-meta">Sharp knife · work in batches of 5 · keep everything cold</div></div></div>
+      <div class="step-body">
+        Lift the frozen slab out using the parchment overhang. Place on cutting board.
+        <span class="sub"><strong>Each bar: 8cm × 3.5cm × ~2.5cm.</strong> From a 20×25cm slab: cut 5 columns (5cm wide) × 3 rows (6.6cm long) = 15 bars.</span>
+        <span class="sub">Press the knife down in one clean motion — don't saw. Work in batches of 5: cut 5, put back in freezer, cut the next 5. Nougat softens in ~3–4 minutes at room temp.</span>
+        <span class="sub">Once all 15 are cut, keep them in the freezer while you prep the chocolate.</span>
+      </div>
+      <div class="warn"><strong>Knife sticking?</strong> Dip it in hot water and wipe dry before each cut.</div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">10</div><div><div class="step-title">Melt the milk chocolate</div><div class="step-meta">Bowl 5 · bain-marie · cool to ~35°C before dipping</div></div></div>
+      <div class="bowl-badges"><span class="bowl-badge">Bowl 5 — The Choc Bath</span></div>
+      <div class="ingr-pills"><div class="ingr-pill">Milk chocolate <span>600 g</span></div><div class="ingr-pill">Sunflower oil <span>1 tbsp</span></div></div>
+      <div class="step-body">
+        Break chocolate into Bowl 5, add the oil (makes it more fluid, shinier). Melt over bain-marie, stirring constantly. When smooth, take off heat.
+        <span class="sub"><strong>Cool to ~35°C before dipping.</strong> No thermometer: dab a drop on your inner wrist — barely warm, not hot. If too hot, it melts your frozen bars instantly.</span>
+      </div>
+      <table class="temp-table">
+        <tr><th>Temperature</th><th>Status</th></tr>
+        <tr><td>Below 28°C</td><td class="t-bad">Too cold — starting to set</td></tr>
+        <tr><td>30–35°C</td><td class="t-perfect">✓ Perfect for dipping</td></tr>
+        <tr><td>Above 42°C</td><td class="t-bad">Too hot — will melt the bars</td></tr>
+      </table>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">11</div><div><div class="step-title">Dip the bars</div><div class="step-meta">Bowl 5 + Bowl 6 · fork · parchment-lined tray ready</div></div></div>
+      <div class="bowl-badges"><span class="bowl-badge">Bowl 5 — The Choc Bath</span><span class="bowl-badge">Bowl 6 — The Hazelnuts</span></div>
+      <div class="step-body">
+        Set up: Bowl 5 (chocolate) to the left, Bowl 6 (hazelnuts) to the right, parchment tray in front. Work near the freezer. Take 3–4 bars at a time.
+        <span class="sub"><strong>For each bar:</strong> drop into the chocolate bath, flip with a fork so all sides coat. Lift out, hold over the bowl for 5–10 seconds, then tap the fork on the rim 2–3 times for a cleaner shell.</span>
+        <span class="sub">Place on the parchment tray. <strong>Immediately</strong> before the chocolate sets, sprinkle crushed hazelnuts over the top — or roll the bar in Bowl 6.</span>
+        <span class="sub">Repeat in batches. If the chocolate thickens, put Bowl 5 back on the bain-marie for 30 seconds.</span>
+      </div>
+      <div class="warn"><strong>If bars start to sag</strong> while dipping, they're too warm — put the whole batch back in the freezer for 10 minutes.</div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header"><div class="step-num">12</div><div><div class="step-title">Fridge — 30 minutes to set</div><div class="step-meta">Fridge, not freezer — gives a clean chocolate snap</div></div></div>
+      <div class="step-body">
+        Place all 15 coated bars on a parchment-lined tray in the fridge for at least <strong>30 minutes</strong>. The fridge sets chocolate slowly for a clean snap. Freezer-setting causes condensation and dull finish.
+        <span class="sub"><strong>Done when:</strong> shell is firm, bars hold shape, a tap on the table sounds solid — not squishy.</span>
+        <span class="sub"><strong>Storage:</strong> Fridge up to 7 days · Freezer up to 4 weeks (thaw 10 min at room temp before eating).</span>
+      </div>
+      <div class="timer">
+        <div><div class="timer-face" id="t5-face">30:00</div><div class="timer-label-text">Fridge set time</div></div>
+        <div class="timer-btns">
+          <button class="btn btn-primary" onclick="startTimer('t5',1800)">Start</button>
+          <button class="btn btn-secondary" onclick="resetTimer('t5',1800,'30:00')">Reset</button>
+          <div class="timer-done-msg" id="t5-done">✓ Done. Time to eat.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="finish-card">
+      <h2>15 bars. Done.</h2>
+      <p>Light nougat · milk chocolate shell · crushed hazelnut crust.<br>Better than anything in a wrapper.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const timers = {};
+
+function fmt(s) {
+  if (s >= 3600) {
+    const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    return h+':'+(m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;
+  }
+  return (Math.floor(s/60)<10?'0':'')+Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;
+}
+
+function startTimer(id, total) {
+  if (timers[id]?.interval) clearInterval(timers[id].interval);
+  const remaining = (timers[id]?.remaining > 0) ? timers[id].remaining : total;
+  timers[id] = { remaining, total };
+  const face = document.getElementById(id+'-face');
+  const done = document.getElementById(id+'-done');
+  if (done) done.style.display = 'none';
+  face.className = 'timer-face running';
+  timers[id].interval = setInterval(() => {
+    timers[id].remaining--;
+    face.textContent = fmt(timers[id].remaining);
+    if (timers[id].remaining <= 0) {
+      clearInterval(timers[id].interval);
+      face.className = 'timer-face done';
+      face.textContent = fmt(0);
+      if (done) done.style.display = 'block';
+    }
+  }, 1000);
+}
+
+function resetTimer(id, total, label) {
+  if (timers[id]?.interval) clearInterval(timers[id].interval);
+  timers[id] = { remaining: total, total };
+  const face = document.getElementById(id+'-face');
+  face.className = 'timer-face';
+  face.textContent = label;
+  const done = document.getElementById(id+'-done');
+  if (done) done.style.display = 'none';
+}
+
+function toggleShop(el) {
+  el.querySelector('.shop-check').classList.toggle('checked');
+  el.classList.toggle('done');
+}
+
+function goTo(selector) {
+  document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = h.scrollTop / (h.scrollHeight - h.clientHeight);
+  document.getElementById('progressBar').style.width = (pct * 100) + '%';
+});
+</script>
+</body>
+</html>
